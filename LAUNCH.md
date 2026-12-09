@@ -70,3 +70,15 @@ Don't run account-deletion automation on production. Automated unit/RLS/local br
 References checked November 10, 2026:
 - [Vercel: protecting production on every plan](https://vercel.com/changelog/protect-production-deployments-for-free-on-every-plan). Older documentation still described paid production protection; verify actual account controls.
 - [Sonnet model ID](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) and [Haiku model ID](https://platform.claude.com/docs/en/models/haiku-5-5/overview).
+
+### Optional no-cost AI candidate (not enabled)
+
+`AI_PROVIDER=gateway-free` selects only the NVIDIA Nemotron Lightning free alias
+over Vercel AI Gateway using the deployment's server-side OIDC identity. Do not
+buy credits or enable auto top-up. It declines requests without that identity,
+does not fall back to a different model, and requests no prompt training.
+For a live trial, first verify the account is on the free tier, the alias still
+has zero input/output pricing and an eligible route, and the trial deployment
+is private. Use a synthetic résumé only. Do not switch production or process
+personal résumés before the live import-to-export flow and data handling
+have been reviewed. Leaving `AI_PROVIDER=anthropic` preserves current behavior.
