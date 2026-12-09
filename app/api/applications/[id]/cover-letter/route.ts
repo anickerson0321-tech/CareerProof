@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { errorResponse, handle, notFound, requireApiUser } from "@/lib/api/respond";
+import { ApiError, errorResponse, handle, notFound, requireApiUser } from "@/lib/api/respond";
 import { loadApplication } from "@/lib/applications/service";
 import { assertCanWriteCoverLetter } from "@/lib/billing/limits";
 import { buildRequirementViews } from "@/lib/matching/view";
@@ -8,7 +8,7 @@ import { letterRequest } from "@/lib/ai/tasks/cover-letter";
 import { STREAM_ERROR_MARK } from "@/lib/letters/text";
 import { startTextStream } from "@/lib/ai/run";
 import { createClient } from "@/lib/supabase/server";
-import { loadLatestLetter } from "@/lib/letters/service";
+import { loadLatestLetter, saveGeneratedLetter } from "@/lib/letters/service";
 
 export const maxDuration = 90;
 
@@ -56,24 +56,11 @@ export const POST = handle(async (request: NextRequest, ctx: RouteContext<"/api/
           controller.enqueue(encoder.encode(chunk));
         }
         await stream.done;
-        const { data: latest } = await supabase
-          .from("documents")
-          .select("version")
-          .eq("application_id", id)
-          .eq("kind", "cover_letter")
-          .order("version", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-        await supabase.from("documents").insert({
-          user_id: user.id,
-          application_id: id,
-          kind: "cover_letter",
-          version: (latest?.version ?? 0) + 1,
-          content: { text: text.trim() },
-        });
-      } catch {
+        await saveGeneratedLetter(user.id, id, text);
+      } catch (error) {
         if (!request.signal.aborted) {
-          controller.enqueue(encoder.encode(`${STREAM_ERROR_MARK}The letter stopped partway. Please try again.`));
+          const message = error instanceof ApiError ? error.message : "The letter stopped partway. Please try again.";
+          controller.enqueue(encoder.encode(`${STREAM_ERROR_MARK}${message}`));
         }
       } finally {
         controller.close();

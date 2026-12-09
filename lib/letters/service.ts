@@ -30,6 +30,32 @@ export async function loadLatestLetter(applicationId: string): Promise<LetterDoc
   return { id: data.id, version: data.version, text: parsed.success ? parsed.data.text : "" };
 }
 
+/** Save the generated version before telling the browser the stream succeeded. */
+export async function saveGeneratedLetter(userId: string, applicationId: string, text: string): Promise<void> {
+  const trimmed = text.trim();
+  if (!trimmed || trimmed.length > 8000) {
+    throw new ApiError(502, "invalid_letter", "The generated letter was empty or too long. Please try again.");
+  }
+  const supabase = await createClient();
+  const { data: latest, error: readError } = await supabase
+    .from("documents")
+    .select("version")
+    .eq("application_id", applicationId)
+    .eq("kind", "cover_letter")
+    .order("version", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (readError) throw new ApiError(500, "save_failed", "We couldn't save the new letter. Please try again.");
+  const { error } = await supabase.from("documents").insert({
+    user_id: userId,
+    application_id: applicationId,
+    kind: "cover_letter",
+    version: (latest?.version ?? 0) + 1,
+    content: { text: trimmed },
+  });
+  if (error) throw new ApiError(500, "save_failed", "We couldn't save the new letter. Please try again.");
+}
+
 export async function updateLetter(documentId: string, text: string): Promise<LetterDocument> {
   const supabase = await createClient();
   const { data: doc } = await supabase.from("documents").select("id, version, kind").eq("id", documentId).maybeSingle();
