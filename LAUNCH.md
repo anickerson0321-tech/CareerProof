@@ -39,6 +39,8 @@ Leave Stripe and analytics variables unset. Cover letters are included for Free 
 
 Only public keys/URLs belong in browser variables. Configure production and preview environments deliberately; don't point disposable automation at a populated production database.
 
+For ordinary private PR previews, set a non-personal `NEXT_PUBLIC_CONTACT_EMAIL` such as `preview@example.com` in the Preview environment only. The build requires an address even for preview. This placeholder is not a monitored mailbox and must not be used in production. A preview without an isolated test backend is suitable for build and public-page smoke checks, not signed-in acceptance.
+
 ## 4. Anthropic and cost approval
 
 Inspect existing Anthropic configuration securely. The source defaults are documented model IDs (see links below); actual account access and structured/streaming requests still need live verification. Check the chosen account has access to both models.
