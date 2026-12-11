@@ -89,9 +89,14 @@ export async function getProvider(): Promise<AiProvider> {
   if (which === "mock") {
     const { MockProvider } = await import("./mock");
     cached = new MockProvider();
-  } else {
+  } else if (which === "gateway-free") {
+    const { FreeGatewayProvider } = await import("./gateway-free");
+    cached = new FreeGatewayProvider();
+  } else if (which === "anthropic") {
     const { AnthropicProvider } = await import("./anthropic");
     cached = new AnthropicProvider();
+  } else {
+    throw new AiError("not_configured", "Unsupported AI provider configuration.");
   }
   return cached;
 }
