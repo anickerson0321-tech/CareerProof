@@ -32,6 +32,24 @@ test.describe("landing page", () => {
 });
 
 test.describe("demo", () => {
+  // Approximate cover and inner CSS widths; not a physical-device test.
+  test("keeps the resume tab selected across foldable viewport changes", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/demo/application");
+
+    const resume = page.getByRole("tab", { name: "Resume" });
+    await resume.click();
+
+    for (const width of [360, 728, 360]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(resume).toHaveAttribute("aria-selected", "true");
+      await expect(page.getByText("1 line needs a look.")).toBeVisible();
+      await expect.poll(() => page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ), { message: `No sideways scrolling at ${width}px` }).toBeLessThanOrEqual(0);
+    }
+  });
+
   test("vault shows sample data with an unconfirmed item", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "See an example" }).click();
