@@ -1,6 +1,6 @@
 # CareerProof v1.0 — private testing launch
 
-Current evidence and blockers: [LAUNCH_STATUS.md](LAUNCH_STATUS.md). This checklist follows the existing Next.js + Supabase + Anthropic + Vercel application. Payments, custom domains, marketing and new providers are postponed.
+Current evidence and blockers: [LAUNCH_STATUS.md](LAUNCH_STATUS.md). This checklist follows the existing Next.js + Supabase + Vercel application. Payments, custom domains, marketing and new providers are postponed.
 
 ## 1. Inspect and reuse accounts
 
@@ -27,25 +27,19 @@ Enter these values directly into Vercel's environment-variable/secret interface:
 | `NEXT_PUBLIC_SUPABASE_URL` | The inspected Supabase project's API URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` **or** `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public publishable/anon key; one naming style is enough |
 | `SUPABASE_SECRET_KEY` **or** `SUPABASE_SERVICE_ROLE_KEY` | Server-only secret/service-role key; never use a `NEXT_PUBLIC_` name |
-| `ANTHROPIC_API_KEY` | Anthropic console; server only |
+| `ANTHROPIC_API_KEY` | Leave unset; paid provider is blocked |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Owner-approved address; appears on Contact/Privacy/Terms |
-| `AI_PROVIDER` | `anthropic`; never `mock` on the deployed testing site |
-| `AI_MODEL_DEFAULT` | `claude-sonnet-5-5` |
-| `AI_MODEL_FAST` | `claude-haiku-5-5` |
-| `AI_MONTHLY_COST_CAP_USD` | `5` default per user per calendar month; this is a ceiling, not permission to spend |
+| `AI_PROVIDER` | `disabled` (default); never `mock` on the deployed testing site |
+| `AI_MONTHLY_COST_CAP_USD` | Application accounting only; not a provider billing safeguard |
 | `NEXT_PUBLIC_APP_URL` | Optional for production on Vercel; use the exact protected deployment origin when testing a preview |
 
 Leave Stripe and analytics variables unset. Cover letters are included for Free accounts in the v1.0 launch change; existing limits remain one import and two applications. Do not grant Pro or change account permissions without owner approval.
 
 Only public keys/URLs belong in browser variables. Configure production and preview environments deliberately; don't point disposable automation at a populated production database.
 
-## 4. Anthropic and cost approval
+## 4. Zero-spend gate
 
-Inspect existing Anthropic configuration securely. The source defaults are documented model IDs (see links below); actual account access and structured/streaming requests still need live verification. Check the chosen account has access to both models.
-
-Ask the owner for a concrete spend ceiling before any billable AI request. Do not add credits, billing details or subscriptions automatically. Use made-up fixture resumes first. Uploading the owner's personal resume to Anthropic requires their approval for that data transfer.
-
-`npm run test:live` makes real API requests when a key is present; run it only after cost approval. Without a key it skips, which is not a pass. Mock fixtures were hand-written and do not establish live AI correctness.
+Keep AI disabled until an external, enforceable zero-spending restriction is verified. Free model pricing and an application-side cap are not sufficient. Do not add credits, payment methods or auto top-up. Do not run live AI tests or send personal data while this gate is unresolved. Fixture AI is only for disposable local tests.
 
 ## 5. Deploy and configure authentication
 
@@ -65,7 +59,7 @@ Don't run account-deletion automation on production. Automated unit/RLS/local br
 - Run `npm ci`, typecheck, lint, unit tests, RLS tests and a production build. Run the full E2E suite with a disposable local Supabase stack and mock AI; run approved live checks separately.
 - Run `npm audit` and review security patches. Keep Next and its ESLint config aligned. Don't use forced major upgrades to clear audit output.
 - Apply migrations forward; back up existing data first. Never use `db:reset` against a cloud project.
-- Monitor Vercel errors and Supabase/Anthropic usage without logging resume text, prompts or credentials. Rotate secrets in the provider/hosting interfaces.
+- Monitor Vercel errors and Supabase/provider usage without logging resume text, prompts or credentials. Rotate secrets in the provider/hosting interfaces.
 
 References checked November 10, 2026:
 - [Vercel: protecting production on every plan](https://vercel.com/changelog/protect-production-deployments-for-free-on-every-plan). Older documentation still described paid production protection; verify actual account controls.
@@ -81,4 +75,4 @@ For a live trial, first verify the account is on the free tier, the alias still
 has zero input/output pricing and an eligible route, and the trial deployment
 is private. Use a synthetic résumé only. Do not switch production or process
 personal résumés before the live import-to-export flow and data handling
-have been reviewed. Leaving `AI_PROVIDER=anthropic` preserves current behavior.
+have been reviewed. Keep `AI_PROVIDER=disabled` until the external restriction is verified and the required server-side opt-in is configured. Anthropic is blocked.
