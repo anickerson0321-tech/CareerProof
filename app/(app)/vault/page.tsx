@@ -56,24 +56,14 @@ async function Vault({ searchParams }: Pick<PageProps<"/vault">, "searchParams">
         </Notice>
       )}
 
-      {jobs.length === 0 && facts.length === 0 ? (
-        <div className="rounded-xl border border-border bg-surface p-8 text-center shadow-card">
-          <h1 className="text-2xl font-bold">Your vault is empty</h1>
-          <p className="mt-2 text-fg-muted">Add your resume and we&apos;ll turn it into facts you can check and confirm.</p>
-          <Button asChild size="lg" className="mt-5">
-            <Link href="/onboarding">Add your resume</Link>
-          </Button>
-        </div>
-      ) : (
-        <VaultClient
-          profile={profile}
-          jobs={jobs}
-          facts={facts}
-          asOf={currentYearMonth()}
-          // "New" badges only help when adding to a vault that already had facts.
-          highlightSourceId={imported && facts.some((f) => f.source_document_id !== imported) ? imported : null}
-        />
-      )}
+      <VaultClient
+        profile={profile}
+        jobs={jobs}
+        facts={facts}
+        asOf={currentYearMonth()}
+        // "New" badges only help when adding to a vault that already had facts.
+        highlightSourceId={imported && facts.some((f) => f.source_document_id !== imported) ? imported : null}
+      />
 
       {(jobs.length > 0 || facts.length > 0) && (
         <section className="flex flex-col gap-2 rounded-xl border border-dashed border-border-strong p-5 sm:flex-row sm:items-center sm:justify-between">
