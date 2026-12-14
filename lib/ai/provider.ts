@@ -85,13 +85,20 @@ let cached: AiProvider | null = null;
 
 export async function getProvider(): Promise<AiProvider> {
   if (cached) return cached;
-  const which = (process.env.AI_PROVIDER ?? "anthropic").toLowerCase();
+  const which = (process.env.AI_PROVIDER ?? "disabled").toLowerCase();
   if (which === "mock") {
     const { MockProvider } = await import("./mock");
     cached = new MockProvider();
+  } else if (which === "gateway-free") {
+    if (process.env.AI_ZERO_SPEND_VERIFIED !== "true") {
+      throw new AiError("not_configured", "AI is disabled until an external zero-spend billing restriction is verified.");
+    }
+    const { FreeGatewayProvider } = await import("./gateway-free");
+    cached = new FreeGatewayProvider();
+  } else if (which === "anthropic") {
+    throw new AiError("not_configured", "Paid AI is disabled in the zero-spend build.");
   } else {
-    const { AnthropicProvider } = await import("./anthropic");
-    cached = new AnthropicProvider();
+    throw new AiError("not_configured", "Unsupported AI provider configuration.");
   }
   return cached;
 }

@@ -1,3 +1,5 @@
+import { FREE_GATEWAY_MODEL } from "./models";
+
 // US dollars per million tokens. Used for the per-user monthly safety cap and
 // cost tracking. Update when prices change.
 const PRICES: Record<string, { input: number; output: number }> = {
@@ -11,6 +13,6 @@ const FALLBACK_PRICE = PRICES["claude-sonnet-5-5"]!;
 
 export function costUsd(model: string, inputTokens: number, outputTokens: number): number {
   const key = Object.keys(PRICES).find((name) => model.startsWith(name));
-  const price = key ? PRICES[key]! : model === "mock" ? { input: 0, output: 0 } : FALLBACK_PRICE;
+  const price = key ? PRICES[key]! : (model === "mock" || model === FREE_GATEWAY_MODEL) ? { input: 0, output: 0 } : FALLBACK_PRICE;
   return (inputTokens * price.input + outputTokens * price.output) / 1_000_000;
 }
