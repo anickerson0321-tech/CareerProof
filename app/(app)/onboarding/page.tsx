@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { FileText, ListChecks, Lock } from "lucide-react";
@@ -55,6 +56,9 @@ async function Onboarding() {
                 : null
             }
           />
+          <Link href="/vault" className="self-start font-semibold text-primary underline underline-offset-4">
+            Start by adding a fact yourself
+          </Link>
         </section>
 
         <ol className="flex flex-col gap-3" aria-label="What happens next">

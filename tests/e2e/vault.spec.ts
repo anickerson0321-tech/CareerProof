@@ -1,9 +1,46 @@
 import { expect, test } from "@playwright/test";
 import { setPlan, signUp } from "./helpers/auth";
+import { signInLinkFor } from "./helpers/mail";
 
 // M2: resume import + Career Vault, end to end with recorded AI responses.
 
 const RESUME = "tests/fixtures/resumes/custodial-lead.txt";
+
+test("a new user can save a first vault fact without AI and see it after signing in again", async ({ page }) => {
+  const email = await signUp(page, "manual-first");
+  const initialLink = await signInLinkFor(email);
+  await page.getByRole("link", { name: "Start by adding a fact yourself" }).click();
+  await expect(page.getByRole("heading", { name: "Your vault is empty" })).toBeVisible();
+
+  const fact = "High school diploma, North Valley High School, completed June 2018.";
+  await page.getByRole("button", { name: "Add a fact yourself" }).click();
+  await page.getByLabel("What kind of fact?").selectOption("education");
+  await page.getByLabel("The fact, in one sentence").fill(fact);
+  const saved = page.waitForResponse((res) =>
+    new URL(res.url()).pathname === "/api/vault/facts" && res.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "Add to my vault" }).click();
+  expect((await saved).status()).toBe(201);
+
+  const row = page.getByRole("listitem").filter({ hasText: fact });
+  await expect(row.getByText("Added by you", { exact: true })).toBeVisible();
+  await expect(row.getByText("Confirmed", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(row).toBeVisible();
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.waitForURL((url) => url.pathname === "/");
+  await page.goto("/vault");
+  await expect(page).toHaveURL(/\/login\?next=%2Fvault$/);
+  await expect(row).toHaveCount(0);
+
+  await page.getByLabel("Email address").fill(email);
+  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await page.goto(await signInLinkFor(email, 20_000, initialLink));
+  await expect(page).toHaveURL(/\/vault$/);
+  await expect(row.getByText("Confirmed", { exact: true })).toBeVisible();
+});
 
 test("import a resume, review the vault, and re-import without duplicates", async ({ page }) => {
   const email = await signUp(page, "vault");

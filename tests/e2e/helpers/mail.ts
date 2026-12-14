@@ -16,7 +16,7 @@ export function uniqueEmail(prefix = "e2e"): string {
 }
 
 /** Waits for the newest email to `address` and returns the sign-in link in it. */
-export async function signInLinkFor(address: string, timeoutMs = 20_000): Promise<string> {
+export async function signInLinkFor(address: string, timeoutMs = 20_000, excludeLink?: string): Promise<string> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const search = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${address}"`)}`);
@@ -26,7 +26,7 @@ export async function signInLinkFor(address: string, timeoutMs = 20_000): Promis
       if (newest) {
         const message = (await (await fetch(`${MAILPIT}/api/v1/message/${newest.ID}`)).json()) as MailpitMessage;
         const link = extractLink(message.Text) ?? extractLink(decodeEntities(message.HTML));
-        if (link) return link;
+        if (link && link !== excludeLink) return link;
       }
     }
     await new Promise((r) => setTimeout(r, 500));

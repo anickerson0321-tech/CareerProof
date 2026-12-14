@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import Link from "next/link";
 import { CircleAlert, CircleCheck, Mail, MapPin, Pencil, Phone, Plus, Trash2 } from "lucide-react";
 import type { Fact, FactType, Job } from "@/lib/domain";
 import type { YearMonth } from "@/lib/dates/parse";
@@ -98,6 +99,22 @@ export function VaultView({
   const underJob = (f: Fact) =>
     f.job_id !== null && jobIds.has(f.job_id) && (f.type === "duty" || f.type === "accomplishment");
   const ctx: RowContext = { readOnly, busy, actions, run, highlightSourceId, jobs };
+
+  if (!readOnly && actions && jobs.length === 0 && visible.length === 0) {
+    return (
+      <div className="flex flex-col gap-4">
+        <header className="rounded-xl border border-border bg-surface p-5 shadow-card">
+          <h1 className="text-2xl font-bold">Your vault is empty</h1>
+          <p className="mt-2 text-fg-muted">Import your resume, or start by adding a fact yourself.</p>
+          <Button asChild size="lg" className="mt-4">
+            <Link href="/onboarding">Add your resume</Link>
+          </Button>
+        </header>
+        {error && <Notice tone="error">{error}</Notice>}
+        <AddFactForm jobs={[]} ctx={ctx} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-8">
